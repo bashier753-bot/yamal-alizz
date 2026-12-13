@@ -26,7 +26,7 @@ const SUPABASE_ANON_KEY='sb_publishable_kD1Wf3qdn9Z6zcgLH2MQFw_J_9g4LDF';
 const BUCKET='yamal-media';
 let posts=JSON.parse(localStorage.getItem(KEY)||'[]');let isAdmin=false;
 const cloudReady=()=>SUPABASE_URL.startsWith('https://')&&!!SUPABASE_ANON_KEY;
-function sbHeaders(extra={}){return {'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,...extra};}
+function sbHeaders(extra={}){return {'apikey':SUPABASE_ANON_KEY,...extra};}
 function fromRow(row){return {id:row.id,kind:row.submission_type,name:row.student_name||'مشاركة',text:row.message||'',audio:row.audio_url||'',attachment:row.attachment_url||'',approved:row.status==='approved',created_at:row.created_at,cloud:true};}
 async function cloudList(){if(!cloudReady())return [];const url=SUPABASE_URL+'/rest/v1/yamal_submissions?select=id,student_name,submission_type,message,audio_url,attachment_url,status,created_at&status=eq.approved&order=created_at.desc';const r=await fetch(url,{headers:sbHeaders()});if(!r.ok){const t=await r.text();throw new Error('تعذر تحميل المشاركات من الجدول ('+r.status+'): '+t);}return (await r.json()).map(fromRow);}
 async function cloudSave(post){const row={student_name:post.name,region:'المجتمع المدرسي',submission_type:post.kind,message:post.text,audio_url:post.audio||null,attachment_url:post.attachment||null,status:'pending'};const r=await fetch(SUPABASE_URL+'/rest/v1/yamal_submissions',{method:'POST',headers:sbHeaders({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify(row)});if(!r.ok){const t=await r.text();throw new Error('تعذر حفظ المشاركة في جدول yamal_submissions ('+r.status+'): '+t);}}
